@@ -1,3 +1,7 @@
 {
-    "cmake.sourceDirectory": "C:/Users/giris/OneDrive/Desktop/CPP_Primer/source_code"
+    "cmake.sourceDirectory": "${workspaceFolder}/source_code",
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": false,
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "search.collapseResults": "alwaysCollapse"
 }

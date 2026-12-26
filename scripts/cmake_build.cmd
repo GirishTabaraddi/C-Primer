@@ -1,88 +1,56 @@
-:: This keyword REM is the official way to add comment in a batch file.
-:: Since the REM comments are considered as valid by windows batch script, they get printed when ECHO is turned ON. 
-:: Hence, at times when ECHO is ON, :: comments to get printed at all.
-
-:: The below line turns off printing (ECHO'ing) of each batch file line.
-:: The @ is a special operator to suppress printing of the command line. Once we set ECHO'ing to OFF, we do not need the @ operator again in the script commands.
+:: Usage: scripts\cmake_build.cmd [Exercise_NN] [Debug|Release]
+:: Run without arguments to be prompted.
 @ECHO OFF
+setlocal EnableExtensions
 
-:: Delayed Expansion will cause variables within a batch file to be expanded at execution time rather than at parse time, this option is turned on with the below command.
-:: When Delayed Expansion is in effect, variables can be immediately read using !variable_name!
-setlocal EnableDelayedExpansion
+:: Repo root = one directory above this script (normalised, no trailing backslash)
+for %%I in ("%~dp0..") do set "CPP_PRIMER_WS_PATH=%%~fI"
+set "SRC_DIR=%CPP_PRIMER_WS_PATH%\source_code"
+set "BT=%CPP_PRIMER_WS_PATH%\build_tools"
 
-:: Printing of commands in the script can be restored using the below command (commented as of now to avoid conflict with the above statement).
-:: ECHO ON
-
-:: SET command assigns a value to a variable. Do not use whitespace between the name and the value; SET foo = bar will not work. But, SET foo=bar will work.
-:: %~dp0 gives the root path of the script being executed from. Here <path-to-project>\CPP_Primer\scripts\
-:: Since, I want to set the root path of the project one directory higher .. is used.
-SET CPP_PRIMER_WS_PATH=%~dp0..
-
-:: === Exercise Name from Argument or Prompt ===
-if "%~1"=="" (
-    echo Select a project to build:
-    echo    1. Exercise_02
-    set /p CHOICE=Enter choice [1-11]:  
-
-    for /f "tokens=* delims= " %%A in ("!CHOICE!") do set CHOICE=%%A
-
-    if "!CHOICE!"=="1" (
-        set "EXERCISE_SELECTED=Exercise_02"
-    ) else (
-        echo [ERROR] Invalid choice: !CHOICE!
-        exit /b 1
-    )
-) else (
-    set "EXERCISE_SELECTED=%~1"
+if not exist "%BT%\CMake\bin\cmake.exe" (
+    echo [ERROR] build_tools not found. Run: git submodule update --init build_tools
+    exit /b 1
 )
 
-:: The value of a variable can be read by prefixing and suffixing the variable name with % operator. Here, I have obtained the value of this projects workspace path to navigate to the build folder and save it in a variable called BUILD_DIR.
-SET BUILD_DIR=%CPP_PRIMER_WS_PATH%\source_code\build
+:: The script sets PATH itself, so it also works outside the VS Code terminal.
+set "PATH=%BT%\CMake\bin;%BT%\ninja-win;%BT%\MinGW\bin;%PATH%"
 
-:: Through the command line arguments and using if else statements, set BUILD_TYPE to a valid value
-if "%~1"=="" (
-    echo Select Build Type:
-    echo    1.  Debug
-    echo    2.  Release
-    set /p BUILD_TYPE_CHOICE=Enter your choice [1-2]:
-    
-    if !BUILD_TYPE_CHOICE!==1 (
-        set BUILD_TYPE=Debug
-    ) else (
-        if !BUILD_TYPE_CHOICE!==2 (
-            set BUILD_TYPE=Release
-        ) else (
-            echo [ERROR] Invalid Build Type Choice !BUILD_TYPE_CHOICE!
-            exit /b 1
-        )
-    )
-) else (
-    set BUILD_TYPE=%~1%
+:: Argument 1 = exercise, argument 2 = build type
+set "EXERCISE_SELECTED=%~1"
+if "%EXERCISE_SELECTED%"=="" (
+    echo Available exercises:
+    dir /b /ad "%SRC_DIR%\Exercise_*" 2>nul
+    set /p "EXERCISE_SELECTED=Exercise name: "
+)
+if not exist "%SRC_DIR%\%EXERCISE_SELECTED%\" (
+    echo [ERROR] "%SRC_DIR%\%EXERCISE_SELECTED%" does not exist
+    exit /b 1
 )
 
-:: cd means change directory.
-:: /d means change the drive if the target path is on a different drive.
-:: The CMake should run from the build directory and hence before the CMake is executed, we have to navigate to that path.
-cd /d "%BUILD_DIR%"
+set "BUILD_TYPE=%~2"
+if "%BUILD_TYPE%"=="" (
+    set /p "BUILD_TYPE=Build type [Debug/Release] (default Debug): "
+)
+if "%BUILD_TYPE%"=="" set "BUILD_TYPE=Debug"
 
-:: ===== Run CMake to generate a buildsystem =====
-echo Running CMake configuration for (%BUILD_TYPE%)...
-:: CMake executable is called through cmake keyword. There are many arguments to this cmake, a few used ones are listed below with explanation.
-:: -S <path-to-source-tree> - the source tree must contain the CMakeLists.txt file at the root of its path.
-:: -B <path-to-build-tree> - the build tree will be created automatically if it does not already exist.
-:: -G <generator-name> - specify a build system generator like Ninja, MinGW Makefiles. Refer to cmake-generators(7) manual for more details.
-:: -D<VAR>=<VALUE> - In CMake, -D means "Define a CMake cache variable". When a value is passed, it stores <VALUE> in its CMake cache (CMakeCache.txt) under the name <VAR>.
-cmake -S %CPP_PRIMER_WS_PATH%\source_code ^
-    -B "%BUILD_DIR%" ^
-    -G "MinGW Makefiles" ^
-    -DCMAKE_BUILD_TYPE=%BUILD_TYPE% ^
-    -DEXERCISE_NAME=%EXERCISE_SELECTED%
-    
-:: ===== BUILD PROJECT =====
-echo Building project...
-cmake --build . --config %BUILD_TYPE%
+if /i "%BUILD_TYPE%"=="Debug"   (set "PRESET=windows-debug"   & goto :preset_ok)
+if /i "%BUILD_TYPE%"=="Release" (set "PRESET=windows-release" & goto :preset_ok)
+echo [ERROR] Invalid build type "%BUILD_TYPE%" (use Debug or Release)
+exit /b 1
+:preset_ok
 
-:: === DONE ===
+:: Presets live next to source_code\CMakeLists.txt
+cd /d "%SRC_DIR%"
+
+echo Configuring (%PRESET%)...
+cmake --preset %PRESET%
+if errorlevel 1 exit /b 1
+
+echo Building %EXERCISE_SELECTED%...
+cmake --build --preset %PRESET% --target %EXERCISE_SELECTED%
+if errorlevel 1 exit /b 1
+
 echo.
-echo Build completed successfully for (%BUILD_TYPE%)!
+echo Build completed: %SRC_DIR%\build\%PRESET%\bin\%EXERCISE_SELECTED%\%EXERCISE_SELECTED%.exe
 endlocal

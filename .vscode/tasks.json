@@ -1,0 +1,49 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "New exercise",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/linux/new_exercise.sh",
+            "args": ["${input:exerciseNumber}"],
+            "windows": {
+                "command": "${workspaceFolder}\\scripts\\windows\\new_exercise.cmd",
+                "args": ["${input:exerciseNumber}"],
+                "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } }
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Build exercise",
+            "type": "shell",
+            "command": "${workspaceFolder}/scripts/linux/build.sh",
+            "args": ["${input:exerciseName}", "${input:buildType}"],
+            "windows": {
+                "command": "${workspaceFolder}\\scripts\\windows\\build.cmd",
+                "args": ["${input:exerciseName}", "${input:buildType}"],
+                "options": { "shell": { "executable": "cmd.exe", "args": ["/d", "/c"] } }
+            },
+            "group": { "kind": "build", "isDefault": true },
+            "problemMatcher": ["$gcc"]
+        }
+    ],
+    "inputs": [
+        {
+            "id": "exerciseNumber",
+            "type": "promptString",
+            "description": "Exercise number (1-99), e.g. 3 creates Exercise_03"
+        },
+        {
+            "id": "exerciseName",
+            "type": "promptString",
+            "description": "Exercise folder name, e.g. Exercise_03"
+        },
+        {
+            "id": "buildType",
+            "type": "pickString",
+            "description": "Build type",
+            "options": ["Debug", "Release"],
+            "default": "Debug"
+        }
+    ]
+}
