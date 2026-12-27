@@ -1,7 +1,7 @@
-# Build output (CMake presets use source_code/build/<preset>)
-source_code/build/
+# Build output
+build/
 
 # Tooling caches
 .cache/
 compile_commands.json
-source_code/CMakeUserPresets.json
+CMakeUserPresets.json

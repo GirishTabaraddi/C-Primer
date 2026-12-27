@@ -1,0 +1,6 @@
+{
+    "units_dir": "source_code",
+    "c_standard": 11,
+    "cxx_standard": 11,
+    "default_lang": "cpp"
+}
