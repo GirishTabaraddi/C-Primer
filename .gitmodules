@@ -1,3 +1,0 @@
-[submodule "build_tools"]
-	path = build_tools
-	url = https://github.com/GirishTabaraddi/build_tools.git
