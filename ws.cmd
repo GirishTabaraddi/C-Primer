@@ -1,3 +1,3 @@
 @ECHO OFF
-call "%~dp0build_tools\workflow\ws.cmd" %*
+call "%~dp0toolchain\workflow\ws.cmd" %*
 exit /b %ERRORLEVEL%

@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.21)
 project(CPP_Primer LANGUAGES C CXX)
 
-set(WS_WORKFLOW "${CMAKE_SOURCE_DIR}/build_tools/workflow/cmake/Workspace.cmake")
+set(WS_WORKFLOW "${CMAKE_SOURCE_DIR}/toolchain/workflow/cmake/Workspace.cmake")
 if(NOT EXISTS "${WS_WORKFLOW}")
-    message(FATAL_ERROR "build_tools submodule is missing. Run: git submodule update --init build_tools")
+    message(FATAL_ERROR "The toolchain submodule is missing. Run: git submodule update --init toolchain")
 endif()
 include("${WS_WORKFLOW}")
 
