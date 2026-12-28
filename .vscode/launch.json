@@ -10,7 +10,7 @@
             "stopAtEntry": false,
             "cwd": "${command:cmake.launchTargetDirectory}",
             "MIMode": "gdb",
-            "miDebuggerPath": "gdb",
+            "miDebuggerPath": "${workspaceFolder}/toolchain/linux/tools/gcc/bin/gdb",
             "setupCommands": [
                 {
                     "description": "Enable pretty-printing for gdb",
@@ -19,7 +19,7 @@
                 }
             ],
             "windows": {
-                "miDebuggerPath": "${workspaceFolder}/build_tools/MinGW/bin/gdb.exe",
+                "miDebuggerPath": "${workspaceFolder}/toolchain/windows/tools/gcc/bin/gdb.exe",
                 "externalConsole": false
             }
         }

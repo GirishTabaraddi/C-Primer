@@ -1,12 +1,14 @@
 {
     "folders": [
-        { "path": "." }
+        {
+            "path": "."
+        }
     ],
     "settings": {
-        "cmake.cmakePath": "${workspaceFolder}/build_tools/CMake/bin/cmake.exe",
+        "cmake.cmakePath": "${workspaceFolder}/toolchain/windows/tools/cmake/bin/cmake.exe",
         "terminal.integrated.defaultProfile.windows": "Command Prompt",
         "terminal.integrated.env.windows": {
-            "PATH": "${workspaceFolder}/build_tools/MinGW/bin;${workspaceFolder}/build_tools/CMake/bin;${workspaceFolder}/build_tools/ninja-win;${env:PATH}"
+            "PATH": "${workspaceFolder}/toolchain/windows/tools/gcc/bin;${workspaceFolder}/toolchain/windows/tools/cmake/bin;${workspaceFolder}/toolchain/windows/tools/ninja;${env:PATH}"
         }
     }
 }
